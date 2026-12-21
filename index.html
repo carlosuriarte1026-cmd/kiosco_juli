@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiosco Juli — Balance, Fiados, Proveedores y FODA</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">KJ</div>
+      <div>
+        <h1>Kiosco Juli</h1>
+        <p>Memoria diaria · Balance · Fiados · Proveedores · FODA</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <input type="date" id="fechaFiltro" />
+      <button id="btnExportar" class="btn btn-sec" type="button">⬇ Guardar JSON</button>
+      <label class="btn btn-sec file-btn">
+        ⬆ Cargar JSON
+        <input type="file" id="inputImportar" accept="application/json" hidden />
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="resumen">📊 Balance</button>
+    <button class="tab" data-tab="productos">📦 Productos</button>
+    <button class="tab" data-tab="fiados">📝 Fiados</button>
+    <button class="tab" data-tab="proveedores">🚚 Proveedores</button>
+    <button class="tab" data-tab="foda">🎯 FODA</button>
+  </nav>
+
+  <main class="container">
+    <section id="tab-resumen" class="tab-panel active">
+      <div class="cards-grid">
+        <div class="card stat"><span>Ventas del día</span><strong id="kpiVentas">$0</strong></div>
+        <div class="card stat"><span>Costo mercadería</span><strong id="kpiCostos">$0</strong></div>
+        <div class="card stat"><span>Gastos / Pérdidas</span><strong id="kpiPerdidas" class="text-danger">$0</strong></div>
+        <div class="card stat highlight"><span>Ganancia neta</span><strong id="kpiNeta">$0</strong></div>
+        <div class="card stat"><span>Fiado pendiente</span><strong id="kpiFiado" class="text-warn">$0</strong></div>
+        <div class="card stat"><span>Stock bajo</span><strong id="kpiStockBajo">0</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>Registrar movimiento</h2>
+          <form id="formMovimiento" class="form-stack">
+            <label>Tipo
+              <select id="movTipo">
+                <option value="venta">Venta</option>
+                <option value="gasto">Gasto del kiosco</option>
+                <option value="perdida">Pérdida / Merma</option>
+              </select>
+            </label>
+            <label>Producto (opcional)
+              <select id="movProducto"><option value="">-- Sin producto --</option></select>
+            </label>
+            <label>Concepto
+              <input type="text" id="movConcepto" placeholder="Ej: Gaseosa, alfajor, bolsas" required />
+            </label>
+            <div class="row-3">
+              <label>Cantidad <input type="number" id="movCantidad" value="1" min="1" /></label>
+              <label>Costo ($) <input type="number" id="movCosto" value="0" step="0.01" min="0" /></label>
+              <label>Monto ($) <input type="number" id="movMonto" value="0" step="0.01" min="0" required /></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Guardar en memoria</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Movimientos del día</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Hora</th><th>Tipo</th><th>Concepto</th><th>Monto</th><th></th></tr></thead>
+              <tbody id="tablaMovimientos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-productos" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Nuevo producto</h2>
+          <form id="formProducto" class="form-stack">
+            <label>Nombre <input type="text" id="prodNombre" required /></label>
+            <label>Categoría <input type="text" id="prodCat" value="Varios" /></label>
+            <div class="row-2">
+              <label>Costo ($) <input type="number" id="prodCosto" step="0.01" min="0" required /></label>
+              <label>Venta ($) <input type="number" id="prodVenta" step="0.01" min="0" required /></label>
+            </div>
+            <div class="row-2">
+              <label>Stock <input type="number" id="prodStock" value="0" min="0" /></label>
+              <label>Mínimo <input type="number" id="prodMin" value="5" min="0" /></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Agregar producto</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Stock</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Producto</th><th>Costo</th><th>Venta</th><th>Stock</th><th></th></tr></thead>
+              <tbody id="tablaProductos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-fiados" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Anotar fiado</h2>
+          <form id="formFiado" class="form-stack">
+            <label>Cliente <input type="text" id="fiadoCliente" required /></label>
+            <label>Detalle <input type="text" id="fiadoDetalle" required /></label>
+            <label>Monto ($) <input type="number" id="fiadoMonto" step="0.01" min="0" required /></label>
+            <button class="btn btn-primary" type="submit">Anotar fiado</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Cuaderno de fiados</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Cliente</th><th>Detalle</th><th>Monto</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="tablaFiados"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-proveedores" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Nuevo proveedor</h2>
+          <form id="formProveedor" class="form-stack">
+            <label>Nombre <input type="text" id="provNombre" required /></label>
+            <label>Rubro <input type="text" id="provRubro" /></label>
+            <div class="row-2">
+              <label>Teléfono <input type="text" id="provTel" /></label>
+              <label>Día de visita <input type="text" id="provDia" /></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Guardar proveedor</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Proveedores</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nombre</th><th>Rubro</th><th>Tel</th><th>Visita</th><th></th></tr></thead>
+              <tbody id="tablaProveedores"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-foda" class="tab-panel">
+      <div class="card">
+        <h2>Notas FODA</h2>
+        <form id="formFoda" class="row-foda">
+          <select id="fodaCuadrante">
+            <option value="F">Fortaleza</option>
+            <option value="O">Oportunidad</option>
+            <option value="D">Debilidad</option>
+            <option value="A">Amenaza</option>
+          </select>
+          <input type="text" id="fodaTexto" placeholder="Escribí una nota..." required />
+          <button class="btn btn-primary" type="submit">Sumar</button>
+        </form>
+      </div>
+      <div class="foda-grid">
+        <div class="card foda-f"><h3>Fortalezas</h3><ul id="listaF"></ul></div>
+        <div class="card foda-o"><h3>Oportunidades</h3><ul id="listaO"></ul></div>
+        <div class="card foda-d"><h3>Debilidades</h3><ul id="listaD"></ul></div>
+        <div class="card foda-a"><h3>Amenazas</h3><ul id="listaA"></ul></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
